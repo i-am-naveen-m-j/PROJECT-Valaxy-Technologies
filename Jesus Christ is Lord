@@ -1,0 +1,124 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct NewCovenantView: View {
+    struct Verse: Identifiable {
+        let id = UUID()
+        let ref: String
+        let excerpt: String   // short, public-domain phrasing
+    }
+
+    // Key New Covenant anchors (refs with brief PD-style excerpts)
+    private let verses: [Verse] = [
+        .init(ref: "Jeremiah 31:31–34",
+              excerpt: "A new covenant… law written on the heart; sins remembered no more."),
+        .init(ref: "Ezekiel 36:26–27",
+              excerpt: "A new heart and spirit; God’s Spirit causes us to walk in His ways."),
+        .init(ref: "Luke 22:20",
+              excerpt: "The cup is the new covenant in Christ’s blood."),
+        .init(ref: "1 Corinthians 11:25",
+              excerpt: "Do this in remembrance of Me."),
+        .init(ref: "2 Corinthians 3:6",
+              excerpt: "Ministers of a new covenant of the Spirit, giving life."),
+        .init(ref: "Hebrews 8:6–13",
+              excerpt: "A better covenant with better promises; the old obsolete."),
+        .init(ref: "Hebrews 9:11–15",
+              excerpt: "By His own blood He obtained eternal redemption."),
+        .init(ref: "Hebrews 10:14–18",
+              excerpt: "One offering perfected forever; sins remembered no more.")
+    ]
+
+    // Concise confession (you can edit content/wording as desired)
+    private let confession =
+    """
+    New Covenant Confession
+
+    I believe God established a New Covenant in Jesus Christ.
+    By His blood I receive forgiveness, a new heart, and the indwelling Holy Spirit.
+    God writes His law on my heart and remembers my sins no more.
+    I belong to Christ and live by His life, not by the letter but by the Spirit.
+    Amen.
+    """
+
+    @State private var copied = false
+    @State private var showShare = false
+
+    var body: some View {
+        NavigationView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("New Covenant")
+                    .font(.largeTitle).bold()
+
+                Text("Foundations")
+                    .font(.headline)
+
+                List(verses) { v in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(v.ref).font(.subheadline).bold()
+                        Text(v.excerpt).font(.footnote)
+                    }
+                }
+                .listStyle(.plain)
+                .frame(maxHeight: 260)
+
+                Text("Confession")
+                    .font(.headline)
+
+                ScrollView {
+                    Text(confession)
+                        .font(.body)
+                        .textSelection(.enabled)
+                        .padding()
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)))
+                }
+                .frame(maxHeight: 220)
+
+                HStack {
+                    Button {
+                        UIPasteboard.general.string = confession
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+                    } label: {
+                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark.circle" : "doc.on.doc")
+                    }
+
+                    Spacer()
+
+                    if #available(iOS 16.0, *) {
+                        ShareLink(item: confession, subject: Text("New Covenant Confession")) {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
+                    } else {
+                        Button {
+                            showShare = true
+                        } label: {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
+                        .background(ShareSheet(isPresented: $showShare, items: [confession]))
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding()
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+// Fallback ShareSheet for iOS < 16
+struct ShareSheet: UIViewControllerRepresentable {
+    @Binding var isPresented: Bool
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.completionWithItemsHandler = { _,_,_,_ in isPresented = false }
+        return vc
+    }
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+// Preview
+struct NewCovenantView_Previews: PreviewProvider {
+    static var previews: some View { NewCovenantView() }
+}
